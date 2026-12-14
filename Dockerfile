@@ -70,11 +70,9 @@ ARG BUNDLE_JOBS=2
 ENV BUNDLE_JOBS=${BUNDLE_JOBS}
 # Incremental gem builds: install into a persistent BuildKit cache mount
 # (/bundle-cache) instead of straight into BUNDLE_PATH, so compiled native
-# extensions survive across builds. The token is for the private janus-ops source
-# in the Gemfile; the ops group itself is excluded by BUNDLE_WITHOUT.
-RUN --mount=type=secret,id=github_token \
-    --mount=type=cache,id=bundle-${RUBY_VERSION},target=/bundle-cache,sharing=locked \
-    BUNDLE_RUBYGEMS__PKG__GITHUB__COM="Bearer:$(cat /run/secrets/github_token)" \
+# extensions survive across builds. Every gem comes from rubygems.org, so the build needs no
+# credentials; the ops group is excluded by BUNDLE_WITHOUT.
+RUN --mount=type=cache,id=bundle-${RUBY_VERSION},target=/bundle-cache,sharing=locked \
     BUNDLE_PATH=/bundle-cache bundle install && \
     mkdir -p "${BUNDLE_PATH}" && \
     cp -a /bundle-cache/. "${BUNDLE_PATH}/" && \

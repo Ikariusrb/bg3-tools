@@ -11,4 +11,4 @@ ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
 require "rubygems"
 require "bundler/setup"
 
-load Gem.bin_path("janus-ops", "ops")
+load Gem.bin_path("ops-cli", "ops")

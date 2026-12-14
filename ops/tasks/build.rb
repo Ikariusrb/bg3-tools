@@ -16,10 +16,6 @@ module Ops
       end
 
       def call
-        if ENV['GITHUB_TOKEN'].to_s.empty?
-          raise 'GITHUB_TOKEN not set — required for private gem access'
-        end
-
         bust = opts.force_rebuild || cache_stale?
 
         puts "Last cache bust: #{days_since_bust} days ago"
@@ -66,7 +62,6 @@ module Ops
         cmd = %w[docker buildx build --platform linux/amd64]
         cmd << '--pull' if bust
         cmd += ['--build-arg', "CACHE_DATE=#{Date.today.strftime('%Y-W%U')}"] if bust
-        cmd += ['--secret', 'id=github_token,env=GITHUB_TOKEN']
         cmd += ['-t', build_tag, '.']
 
         Ops::Shell.run(*cmd, display: true)

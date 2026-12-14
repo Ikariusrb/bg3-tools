@@ -66,6 +66,11 @@ module Deployment
       "#{application}-master-key"
     end
 
+    # Labels deploy sets on the namespace: namespaceLabels in the chart's values.yaml.
+    def namespace_labels
+      ((YAML.load_file(values_file) || {})['namespaceLabels'] || {}).transform_values(&:to_s)
+    end
+
     private
 
     def load_settings

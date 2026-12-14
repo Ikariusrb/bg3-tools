@@ -78,11 +78,10 @@ group :development do
   gem "web-console"
 end
 
-# Operational CLI framework — provides the `bin/ops` executable. Tasks live in ops/.
-# Excluded from the production image (BUNDLE_WITHOUT in the Dockerfile).
+# Operational CLI framework: the public ops-cli gem (formerly the private janus-ops). Provides
+# the `bin/ops` executable; tasks live in ops/. Excluded from the production image (BUNDLE_WITHOUT
+# in the Dockerfile). Prereleases until 1.0.0, so the requirement names one.
 group :ops do
-  source "https://rubygems.pkg.github.com/janussecurity" do
-    gem "janus-ops", "~> 0.9"
-  end
+  gem "ops-cli", "~> 1.0.0.pre"
 end
 

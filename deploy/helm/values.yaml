@@ -44,7 +44,9 @@ podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
 
+# Pod Security's restricted profile (the namespace enforces it: namespaceLabels below).
 securityContext:
+  allowPrivilegeEscalation: false
   capabilities:
     drop:
     - ALL
@@ -56,20 +58,28 @@ service:
   type: ClusterIP
   port: 3000
 
+# Served through the cluster's Gateways (routes below), not an Ingress.
 ingress:
-  enabled: true
-  className: ingress-internal
-  annotations:
-    cert-manager.io/cluster-issuer: ca-issuer
-  hosts:
-  - host: bg3-tools.prd.jrbhome.net
-    paths:
-    - path: /
-      pathType: ImplementationSpecific
-  tls:
-  - secretName: bg3-tools-production-tls
-    hosts:
-    - bg3-tools.prd.jrbhome.net
+  enabled: false
+
+# Routes through the cluster's Gateways (jrbhome-infra k8s/apps/gateway), keyed by Gateway. listener
+# is the Gateway's listener whose wildcard certificate covers the host: on the internal Gateway,
+# https (*.jrbhome.net) or https-prd (*.prd.jrbhome.net); on the external one, https
+# (*.ext.jrbhome.net). templates/httproute.yaml.
+routes:
+  internal:
+    host: bg3-tools.prd.jrbhome.net
+    listener: https-prd
+
+# Labels `bin/ops deploy` sets on the namespace before Helm runs (not rendered by the chart).
+#   pod-security.*: Pod Security's restricted profile, enforced, warned and audited.
+#   gateway/exposure: lets the routes attach to the Gateways and the Gateways' traffic in. internal
+#     admits the internal Gateway only; external would admit both.
+namespaceLabels:
+  pod-security.kubernetes.io/enforce: restricted
+  pod-security.kubernetes.io/warn: restricted
+  pod-security.kubernetes.io/audit: restricted
+  gateway/exposure: internal
 
 # The memory request is steady use (about 130 MiB, peaking at 170 MiB, 2026-11), so the scheduler
 # and the cluster's failover-capacity alert see what the app really needs.

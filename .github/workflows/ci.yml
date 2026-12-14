@@ -18,8 +18,6 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
-        env:
-          BUNDLE_RUBYGEMS__PKG__GITHUB__COM: ${{ secrets.GH_PRIVATE_GEMS_TOKEN }}
 
       - name: Scan for common Rails security vulnerabilities using static analysis
         run: bin/brakeman --no-pager
@@ -35,8 +33,6 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
-        env:
-          BUNDLE_RUBYGEMS__PKG__GITHUB__COM: ${{ secrets.GH_PRIVATE_GEMS_TOKEN }}
 
       - name: Lint code for consistent style
         run: bundle exec rubocop --format github
@@ -52,8 +48,6 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
-        env:
-          BUNDLE_RUBYGEMS__PKG__GITHUB__COM: ${{ secrets.GH_PRIVATE_GEMS_TOKEN }}
 
       - name: Set up test database
         run: bin/rails db:test:prepare

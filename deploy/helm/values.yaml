@@ -73,12 +73,15 @@ routes:
 
 # Labels `bin/ops deploy` sets on the namespace before Helm runs (not rendered by the chart).
 #   pod-security.*: Pod Security's restricted profile, enforced, warned and audited.
-#   gateway/exposure: lets the routes attach to the Gateways and the Gateways' traffic in. internal
-#     admits the internal Gateway only; external would admit both.
+#   netpol/internal-gateway: lets the routes attach to the internal Gateway, and the Gateways'
+#     traffic in. netpol/external-gateway would do the same for the external one.
+#   gateway/exposure: the earlier name, which the Gateways select on until every namespace has the
+#     netpol/ labels.
 namespaceLabels:
   pod-security.kubernetes.io/enforce: restricted
   pod-security.kubernetes.io/warn: restricted
   pod-security.kubernetes.io/audit: restricted
+  netpol/internal-gateway: allow
   gateway/exposure: internal
 
 # The memory request is steady use (about 130 MiB, peaking at 170 MiB, 2026-11), so the scheduler
